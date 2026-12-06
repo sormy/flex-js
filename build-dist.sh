@@ -20,6 +20,8 @@ smoke_only=no
 # m4 is linked into every generator, from the tree build.sh fetched and patched.
 m4_version=1.4.19
 m4_src=$here/build/m4-$m4_version
+# its gnulib puts C23 attributes where C23 rejects them
+m4_std=-std=gnu17
 
 # WINE names it; otherwise look where the app bundles and the package managers
 # put it. The bundles' own MacOS/wine is a launcher that drops arguments, so
@@ -104,7 +106,7 @@ build_m4() {
 	(
 		cd "$work/m4-$m4_name"
 		if ! CC="$m4_cc" AR="$m4_archiver" RANLIB="$m4_indexer" \
-				CFLAGS="-O2 -g0" "$m4_src/configure" \
+				CFLAGS="-O2 -g0 $m4_std" "$m4_src/configure" \
 				--host="$m4_host" --quiet >"$work/m4-$m4_name.log" 2>&1; then
 			cat "$work/m4-$m4_name.log" >&2
 			exit 1

@@ -23,6 +23,8 @@ m4_version=1.4.19
 m4_sha256=3be4a26d825ffdfda52a56fc43246456989a3630093cced3fbddf4771ee58a70
 m4_src=$here/build/m4-$m4_version
 m4_build=$here/build/m4
+# its gnulib puts C23 attributes where C23 rejects them, and GCC 15 defaults to it
+m4_std=-std=gnu17
 
 if [ "$1" = "--clean" ]; then
 	rm -rf "$here/build"
@@ -90,7 +92,8 @@ if [ ! -f "$m4_build/.built" ] || [ -n "$(m4_missing_parts)" ]; then
 	# m4 has no main of its own any more, so its own binary is the one thing
 	# that cannot be linked. Every object it is made of still compiles, so
 	# make failing is expected and says nothing on its own.
-	(cd "$m4_build" && "$m4_src/configure" --quiet >/dev/null \
+	(cd "$m4_build" && "$m4_src/configure" --quiet \
+			CFLAGS="${CFLAGS:--g -O2} $m4_std" >/dev/null \
 			&& make) >"$here/build/m4.log" 2>&1 || true
 
 	m4_missing=$(m4_missing_parts)
